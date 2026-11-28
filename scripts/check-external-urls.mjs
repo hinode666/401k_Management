@@ -4,6 +4,7 @@
 //  - React のエラーメッセージ内の案内 URL
 //  - Tailwind が CSS 先頭に付けるライセンスコメント
 //  - Zod が内部に持つ JSON Schema の識別子（$schema の値。読み込みはしない）
+//  - Workbox がエラー文に含む説明ページの URL（案内の文字列のみ）
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -12,6 +13,7 @@ const ALLOW = [
   /^https:\/\/react\.dev\/errors/,
   /^https:\/\/tailwindcss\.com$/,
   /^https?:\/\/json-schema\.org\/draft[-/][^\s]*$/,
+  /^https:\/\/bit\.ly\/wb-[\w-]+$/,
   // Zod の URL 検証用テンプレート文字列（"http://[${ip}]"）。接続先ではない
   /^http:\/\/\[\$\{/,
 ]

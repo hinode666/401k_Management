@@ -62,6 +62,15 @@
 - 設定のバージョンは `package.json` の version を `define`（`__APP_VERSION__`）で埋め込む。
 - 確認スクリプト `e2e/flow2.mjs`（初回起動 → 設定 → 目標変更 → 見直し → 履歴 → 書き出し/読み込み/エラー → 全削除、16 項目）を追加。
 
+## ステップ8（PWA 化）の判断
+- `vite-plugin-pwa`（Workbox、generateSW）。`registerType: 'prompt'`、`skipWaiting` / `clientsClaim` は無効：新しい版は、ユーザーが「更新」を押すまで待機する。見つかったら「新しいバージョンがあります　更新」のトースト（自動では消えない `persistent`）。勝手に再読み込みはしない。
+- manifest の `id` / `start_url` / `scope` は `base` から作る（サブパスの GitHub Pages でも壊れない）。`display: standalone`、`lang: ja`、`theme_color` / `background_color` は #F5F5F7（manifest は 1 色のみ。ライト/ダークの 2 色は `index.html` の meta に `media` 付きで指定）。`short_name` は暫定で「確定拠出年金」。
+- アイコンは `npm run icons`（`scripts/make-icons.mjs`）で `public/` に生成：apple-touch-icon 180px、192px、512px、マスク可能 512px（曲線を 78% に縮めて安全域に収める）、`favicon.svg`。藍色（#3B5BDB）の地に白の右肩上がりの曲線 1 本（暫定）。差し替えは、スクリプトの `svg()` を直すか、PNG を置き換える。
+- プリキャッシュ：`**/*.{js,css,html,svg,png,ico,webmanifest,woff2}`（16 件・約 720KiB）。Web フォントは使わないのでフォントのファイルはない。`navigateFallback` は `${base}index.html`。`cleanupOutdatedCaches` 有効。
+- 開発サーバーでは Service Worker は動かない（`devOptions` 無効）。PWA の確認は `npm run build` → `vite preview` → `node e2e/flow3.mjs`（マニフェスト・アイコン・プリキャッシュ・オフライン起動・オフラインで記録/設定/書き出し・フォールバック・新バージョンの案内と「更新」・外部通信なし、10 項目）。
+- 外部URL検査の許可リストに、Workbox のエラー文の URL（`https://bit.ly/wb-...`）を追加（案内の文字列のみ）。
+- **実機確認事項**：機内モードの iPhone で、ホーム画面から起動して記録・閲覧ができるか（完了条件）。ホーム画面のアイコンの見た目、起動時の画面（スプラッシュは未対応）。
+
 ## TODO（後のステップ）
 - ステップ4：`MotionConfig reducedMotion="user"` を適用。
 - ステップ8：manifest リンク、`apple-touch-icon`（180px）、192/512 アイコン、`useRegisterSW` の更新トースト。`tsconfig` の types に `vite-plugin-pwa/client` を追加。

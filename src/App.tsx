@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { ToastHost } from './components/Toast'
 import { ScreenLayers } from './nav/ScreenLayers'
 import { resetRoutes, useRouteStack } from './nav/router'
+import { PwaUpdater } from './pwa/PwaUpdater'
 import { Onboarding } from './screens/Onboarding'
 import { MainScreen } from './screens/Main'
 import { useAppStore } from './store/appStore'
@@ -40,6 +41,7 @@ export function App() {
         <Onboarding />
       )}
       <ToastHost />
+      <PwaUpdater />
     </MotionConfig>
   )
 }
