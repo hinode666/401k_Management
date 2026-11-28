@@ -1,9 +1,10 @@
 import { z } from 'zod'
-import { compareYm, diffMonths } from './month'
+import { compareYm, diffMonths, isYearMonth } from './month'
 
-const ymSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '年月の形式が正しくありません')
+// 未知のキーは取り除く（z.object の既定動作）。復元後のデータで完全一致を保証する。
+const ymSchema = z.string().refine(isYearMonth, '年月の形式が正しくありません')
 
-const yenSchema = z.number().int('整数で入力してください').min(0, '0円以上で入力してください')
+const yenSchema = z.int('整数で入力してください').min(0, '0円以上で入力してください')
 
 export const recordSchema = z.object({
   ym: ymSchema,
@@ -12,16 +13,16 @@ export const recordSchema = z.object({
 })
 
 export const goalSchema = z.object({
-  amount: z.number().int().positive('目標額は0円より大きくしてください'),
+  amount: z.int().positive('目標額は0円より大きくしてください'),
   ym: ymSchema,
 })
 
 export const segmentSchema = z
   .object({
     startYm: ymSchema,
-    startValue: z.number().int().positive('開始額は0円より大きくしてください'),
+    startValue: z.int().positive('開始額は0円より大きくしてください'),
     targetYm: ymSchema,
-    targetAmount: z.number().int().positive('目標額は0円より大きくしてください'),
+    targetAmount: z.int().positive('目標額は0円より大きくしてください'),
   })
   .refine((s) => diffMonths(s.startYm, s.targetYm) > 0, {
     message: '目標時期は開始月より後にしてください',
@@ -50,6 +51,19 @@ export const appDataSchema = z
           code: 'custom',
           message: '区間は開始月の昇順で、重複しないようにしてください',
           path: ['segments', i, 'startYm'],
+        })
+      }
+    }
+    // 2区間目以降の開始点は「記録がある月」で、開始額はその月の運用額（7.8）。最初の区間は対象外。
+    const valueByYm = new Map(data.records.map((r) => [r.ym, r.value]))
+    for (let i = 1; i < data.segments.length; i++) {
+      const s = data.segments[i]!
+      const recorded = valueByYm.get(s.startYm)
+      if (recorded === undefined || recorded !== s.startValue) {
+        ctx.addIssue({
+          code: 'custom',
+          message: '区間の開始点が、その月の記録と一致していません',
+          path: ['segments', i, 'startValue'],
         })
       }
     }

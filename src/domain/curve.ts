@@ -1,11 +1,14 @@
 import { compareYm, diffMonths, type YearMonth } from './month'
-import type { Segment } from './schema'
+import type { Goal, Segment } from './schema'
 
 /** 年率がこの値を超えたら「かなり高い目標です」と注意する（暫定値）。 */
 export const HIGH_RATE_THRESHOLD = 0.15
 
 /** 月次成長率 r = (T / S)^(1/n) − 1 */
 export function monthlyRate(startValue: number, targetAmount: number, months: number): number {
+  if (!(startValue > 0) || !(targetAmount > 0) || !(months > 0)) {
+    throw new Error('開始額・目標額・月数はすべて0より大きい必要があります')
+  }
   return Math.pow(targetAmount / startValue, 1 / months) - 1
 }
 
@@ -28,6 +31,8 @@ export function isHighRate(rate: number): boolean {
 export function targetInSegment(segment: Segment, ym: YearMonth): number {
   const n = diffMonths(segment.startYm, segment.targetYm)
   const m = diffMonths(segment.startYm, ym)
+  // 目標月ちょうどは浮動小数点の誤差で符号が反転しないよう、目標額をそのまま返す
+  if (m === n) return segment.targetAmount
   const r = monthlyRate(segment.startValue, segment.targetAmount, n)
   return segment.startValue * Math.pow(1 + r, m)
 }
@@ -84,17 +89,23 @@ export function validateSegment(input: {
 }
 
 /**
- * 区間を追加する（開始点の置き直し）。
- * 既存の区間は変更しない。同じ startYm の区間が既にある場合は置き換える。
+ * 区間を追加する（開始点の置き直し）。既存の区間は変更しない（過去を固定する原則）。
+ * 最後の区間の開始月より後の月でなければ追加できない（同じ月の置き換えも不可）。
  * 不正な入力は Error を投げる。
  */
 export function addSegment(segments: readonly Segment[], next: Segment): Segment[] {
   const issues = validateSegment(next)
   if (issues.length > 0) throw new Error(`区間が不正です: ${issues.join(', ')}`)
   const last = segments[segments.length - 1]
-  if (last && compareYm(next.startYm, last.startYm) < 0) {
-    throw new Error('新しい区間の開始月は、最後の区間の開始月以降にしてください')
+  if (last && compareYm(next.startYm, last.startYm) <= 0) {
+    throw new Error('新しい区間の開始月は、最後の区間の開始月より後にしてください')
   }
-  const kept = segments.filter((s) => s.startYm !== next.startYm)
-  return [...kept, next]
+  return [...segments, next]
+}
+
+/** goal は常に最後の区間の目標と一致させる。区間が空なら例外。 */
+export function goalFromSegments(segments: readonly Segment[]): Goal {
+  const last = segments[segments.length - 1]
+  if (!last) throw new Error('区間がありません')
+  return { amount: last.targetAmount, ym: last.targetYm }
 }

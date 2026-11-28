@@ -1,8 +1,9 @@
 export function App() {
   return (
     <main
-      className="mx-auto max-w-[480px] px-4"
+      className="mx-auto max-w-[480px]"
       style={{
+        paddingInline: 'max(16px, var(--safe-left), var(--safe-right))',
         paddingTop: 'calc(var(--safe-top) + 16px)',
         paddingBottom: 'calc(var(--safe-bottom) + 16px)',
       }}

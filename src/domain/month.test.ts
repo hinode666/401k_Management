@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, compareYm, currentYm, diffMonths, formatYmLong, isYearMonth } from './month'
+import {
+  addMonths,
+  compareYm,
+  currentYm,
+  diffMonths,
+  formatMonthShort,
+  formatYmLong,
+  isYearMonth,
+  monthOf,
+  yearOf,
+} from './month'
 
 describe('month', () => {
   it('同じ年の差', () => {
@@ -41,5 +51,30 @@ describe('month', () => {
 
   it('不正な年月は例外', () => {
     expect(() => diffMonths('2026-00', '2026-02')).toThrow()
+    expect(() => diffMonths('abc', '2026-02')).toThrow()
+    expect(() => diffMonths('2026-13', '2026-02')).toThrow()
+    expect(() => diffMonths('0000-01', '2026-02')).toThrow()
+  })
+
+  it('対応範囲外の年になる演算は例外', () => {
+    expect(() => addMonths('1900-01', -1)).toThrow()
+    expect(() => addMonths('2200-12', 1)).toThrow()
+    expect(() => addMonths('2026-01', 0.5)).toThrow()
+  })
+
+  it('addMonths の 0 と、年をまたぐマイナス', () => {
+    expect(addMonths('2026-05', 0)).toBe('2026-05')
+    expect(addMonths('2026-01', -1)).toBe('2025-12')
+  })
+
+  it('yearOf / monthOf / formatMonthShort', () => {
+    expect(yearOf('2026-11')).toBe(2026)
+    expect(monthOf('2026-01')).toBe(1)
+    expect(formatMonthShort('2026-11')).toBe('11月')
+  })
+
+  it('currentYm は12月・1月の境界でも正しい', () => {
+    expect(currentYm(new Date(2026, 11, 31))).toBe('2026-12')
+    expect(currentYm(new Date(2027, 0, 1))).toBe('2027-01')
   })
 })

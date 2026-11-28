@@ -4,13 +4,20 @@ export type YearMonth = string
 
 const YM_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/
 
+export const MIN_YEAR = 1900
+export const MAX_YEAR = 2200
+
 export function isYearMonth(value: unknown): value is YearMonth {
-  return typeof value === 'string' && YM_PATTERN.test(value)
+  if (typeof value !== 'string') return false
+  const m = YM_PATTERN.exec(value)
+  if (!m) return false
+  const year = Number(m[1])
+  return year >= MIN_YEAR && year <= MAX_YEAR
 }
 
 function parts(ym: YearMonth): { year: number; month: number } {
-  const m = YM_PATTERN.exec(ym)
-  if (!m) throw new Error(`不正な年月です: ${ym}`)
+  if (!isYearMonth(ym)) throw new Error(`不正な年月です: ${String(ym)}`)
+  const m = YM_PATTERN.exec(ym)!
   return { year: Number(m[1]), month: Number(m[2]) }
 }
 
@@ -21,8 +28,10 @@ function toIndex(ym: YearMonth): number {
 }
 
 function fromIndex(index: number): YearMonth {
+  if (!Number.isInteger(index)) throw new Error('月数は整数で指定してください')
   const year = Math.floor(index / 12)
   const month = (index % 12) + 1
+  if (year < MIN_YEAR || year > MAX_YEAR) throw new Error(`対応範囲外の年です: ${year}`)
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`
 }
 

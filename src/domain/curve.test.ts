@@ -3,6 +3,7 @@ import {
   addSegment,
   annualRate,
   gapForMonth,
+  goalFromSegments,
   HIGH_RATE_THRESHOLD,
   isHighRate,
   isPastGoal,
@@ -49,6 +50,12 @@ describe('目標カーブ', () => {
     expect(segmentAnnualRate({ startYm: '2026-01', startValue: 1_000_000, targetYm: '2027-01', targetAmount: 2_000_000 })).toBeCloseTo(1, 10)
   })
 
+  it('monthlyRate は 0 以下の入力で例外', () => {
+    expect(() => monthlyRate(0, 100, 10)).toThrow()
+    expect(() => monthlyRate(100, 100, 0)).toThrow()
+    expect(() => monthlyRate(100, 0, 10)).toThrow()
+  })
+
   it('年率が閾値を超えると高いと判定する', () => {
     expect(isHighRate(HIGH_RATE_THRESHOLD)).toBe(false)
     expect(isHighRate(HIGH_RATE_THRESHOLD + 0.001)).toBe(true)
@@ -69,6 +76,23 @@ describe('区間の選択', () => {
     expect(segmentFor(segs, '2027-04')).toBe(seg2)
     expect(segmentFor(segs, '2027-05')).toBe(seg2)
     expect(targetForMonth(segs, '2027-04')).toBeCloseTo(seg2.startValue, 6)
+  })
+
+  it('境界の直前月は前の区間の式のまま（値まで確認）', () => {
+    const expected = seg1.startValue * Math.pow(1 + monthlyRate(seg1.startValue, seg1.targetAmount, 120), 12)
+    expect(targetForMonth(segs, '2027-03')).toBeCloseTo(expected, 6)
+  })
+
+  it('目標時期より後は式を延長する。区間が空なら null', () => {
+    const atTarget = targetForMonth([seg1], '2036-03')!
+    const after = targetForMonth([seg1], '2036-04')!
+    expect(atTarget).toBe(seg1.targetAmount)
+    expect(after).toBeGreaterThan(atTarget)
+    expect(targetForMonth([], '2026-03')).toBeNull()
+  })
+
+  it('目標月ちょうどで運用額＝目標額なら差額は厳密に 0', () => {
+    expect(gapForMonth([seg1], '2036-03', seg1.targetAmount)).toBe(0)
   })
 
   it('最初の区間の startYm 当月は開始額', () => {
@@ -103,8 +127,22 @@ describe('区間の追加', () => {
     expect(targetForMonth(after, '2027-04')).toBeCloseTo(seg2.startValue, 6)
   })
 
-  it('最後の区間より前の開始月は拒否する', () => {
+  it('3つ目の区間を足しても、1つ目・2つ目の月の目標額は変わらない', () => {
+    const seg3: Segment = { startYm: '2028-01', startValue: 2_000_000, targetYm: '2038-01', targetAmount: 7_000_000 }
+    const before = [seg1, seg2]
+    const months = Array.from({ length: 22 }, (_, i) => addMonths('2026-03', i))
+    const after = addSegment(before, seg3)
+    expect(months.map((ym) => targetForMonth(after, ym))).toEqual(months.map((ym) => targetForMonth(before, ym)))
+  })
+
+  it('最後の区間より前、または同じ月の開始は拒否する（置き換え不可）', () => {
     expect(() => addSegment([seg1, seg2], { ...seg2, startYm: '2026-12' })).toThrow()
+    expect(() => addSegment([seg1, seg2], { ...seg2, startValue: 1_600_000 })).toThrow()
+  })
+
+  it('goalFromSegments は最後の区間の目標を返す', () => {
+    expect(goalFromSegments([seg1, seg2])).toEqual({ amount: 6_000_000, ym: '2037-04' })
+    expect(() => goalFromSegments([])).toThrow()
   })
 
   it('不正な区間は拒否する', () => {

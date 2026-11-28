@@ -12,12 +12,16 @@
   --accent: #3b5bdb;
   --invested: #8e8e93;
   --goal: rgb(29 29 31 / 0.6);
-  --ahead: #248a3d;
-  --behind: #c93400;
+  /* 緑・橙は指示書の値だとバッジ上で 4.5:1 に届かないため暗くした（NOTES.md） */
+  --ahead: #1b7632;
+  --behind: #bf3000;
 
   /* 追加トークン（NOTES.md 参照） */
-  --ahead-bg: rgb(36 138 61 / 0.12);
-  --behind-bg: rgb(201 52 0 / 0.12);
+  --surface-2: #f2f2f7;
+  --on-accent: #ffffff;
+  --focus: #3b5bdb;
+  --ahead-bg: rgb(27 118 50 / 0.12);
+  --behind-bg: rgb(191 48 0 / 0.12);
   --overlay: rgb(0 0 0 / 0.4);
   --delete: #d70015;
   --fill-opacity: 0.12;
@@ -47,6 +51,9 @@
     --ahead: #30d158;
     --behind: #ff9f0a;
 
+    --surface-2: #2c2c2e;
+    --on-accent: #000000;
+    --focus: #748ffc;
     --ahead-bg: rgb(48 209 88 / 0.12);
     --behind-bg: rgb(255 159 10 / 0.12);
     --overlay: rgb(0 0 0 / 0.6);
@@ -69,6 +76,9 @@
   --color-goal: var(--goal);
   --color-ahead: var(--ahead);
   --color-behind: var(--behind);
+  --color-surface-2: var(--surface-2);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
   --color-ahead-bg: var(--ahead-bg);
   --color-behind-bg: var(--behind-bg);
   --color-delete: var(--delete);
@@ -81,17 +91,22 @@
 
   --font-sans: -apple-system, 'Hiragino Sans', sans-serif;
 
+  /* サイズは rem。html の基準が iOS の文字サイズ設定で変わる前提（NOTES.md） */
   --text-hero: 2.75rem;
+  --text-hero--line-height: 1.1;
   --text-title: 1.375rem;
+  --text-title--line-height: 1.25;
   --text-body: 1.0625rem;
+  --text-body--line-height: 1.4;
   --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
   --text-caption: 0.6875rem;
+  --text-caption--line-height: 1.3;
 }
 
 /* ───────── ベース ───────── */
 html {
   font: -apple-system-body;
-  font-size: 100%;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -124,8 +139,13 @@ button {
   color: inherit;
 }
 
-button:active {
+button:not(:disabled):active {
   opacity: 0.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* 動きを減らす設定では、アニメーションとトランジションを実質停止する */
