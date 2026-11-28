@@ -6,6 +6,7 @@
  *   ?demo=one     … 記録1件
  *   ?demo=past    … 目標時期を過ぎた
  *   ?demo=behind  … 目標を下回っている
+ *   ?demo=mixed   … 上回りから下回りに変わる
  */
 import { createInitialData, reviseGoal, upsertRecord } from '../domain/data'
 import { addMonths, currentYm } from '../domain/month'
@@ -19,10 +20,15 @@ export function buildDemo(kind: string, today: Date = new Date()): AppData {
 
   const invested = (k: number) => 111_000 * (k + 1)
   // behind：最初の開始点が高く、その後ほとんど増えない（目標カーブを下回る）
+  // mixed：最初は目標を上回り、途中から下回る（塗りの色の切り替わりを見る用）
   const value = (k: number) =>
     kind === 'behind'
       ? 1_000_000 - 5_000 * k
-      : Math.round((invested(k) * 1.06) / 1000) * 1000
+      : kind === 'mixed'
+        ? k < 7
+          ? 1_000_000 + 60_000 * k
+          : 1_360_000 - 40_000 * (k - 6)
+        : Math.round((invested(k) * 1.06) / 1000) * 1000
 
   const goalYm = kind === 'past' ? addMonths(now, -2) : addMonths(first, 12 * 15)
   const startValue = value(0)

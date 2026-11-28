@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { AppShell } from '../components/AppShell'
 import { Banner } from '../components/Banner'
+import { ChartCard } from '../components/ChartCard'
 import { GapHero } from '../components/GapHero'
 import { WarningIcon } from '../components/icons'
 import { Money } from '../components/Money'
@@ -104,7 +105,9 @@ export function MainScreen() {
         </StatTile>
       </div>
 
-      {/* ステップ5：グラフ ／ ステップ6：履歴一覧・固定ボタン */}
+      <ChartCard data={data} />
+
+      {/* ステップ6：履歴一覧・固定ボタン */}
     </AppShell>
   )
 }
