@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+
+/* ───────── デザイントークン（指示書 第10章） ───────── */
+:root {
+  color-scheme: light dark;
+
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --text-sub: #6e6e73;
+  --line: #e5e5ea;
+  --accent: #3b5bdb;
+  --invested: #8e8e93;
+  --goal: rgb(29 29 31 / 0.6);
+  --ahead: #248a3d;
+  --behind: #c93400;
+
+  /* 追加トークン（NOTES.md 参照） */
+  --ahead-bg: rgb(36 138 61 / 0.12);
+  --behind-bg: rgb(201 52 0 / 0.12);
+  --overlay: rgb(0 0 0 / 0.4);
+  --delete: #d70015;
+  --fill-opacity: 0.12;
+
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.06);
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-sheet: 24px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --text: #f5f5f7;
+    --text-sub: #98989d;
+    --line: #38383a;
+    --accent: #748ffc;
+    --invested: #8e8e93;
+    --goal: rgb(245 245 247 / 0.6);
+    --ahead: #30d158;
+    --behind: #ff9f0a;
+
+    --ahead-bg: rgb(48 209 88 / 0.12);
+    --behind-bg: rgb(255 159 10 / 0.12);
+    --overlay: rgb(0 0 0 / 0.6);
+    --delete: #ff453a;
+    --fill-opacity: 0.18;
+
+    --shadow-card: none;
+  }
+}
+
+/* Tailwind から使えるようにする（inline: 値を var() のまま残し、ダーク切替を効かせる） */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-sub: var(--text-sub);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-invested: var(--invested);
+  --color-goal: var(--goal);
+  --color-ahead: var(--ahead);
+  --color-behind: var(--behind);
+  --color-ahead-bg: var(--ahead-bg);
+  --color-behind-bg: var(--behind-bg);
+  --color-delete: var(--delete);
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-sheet: 24px;
+
+  --shadow-card: var(--shadow-card);
+
+  --font-sans: -apple-system, 'Hiragino Sans', sans-serif;
+
+  --text-hero: 2.75rem;
+  --text-title: 1.375rem;
+  --text-body: 1.0625rem;
+  --text-label: 0.8125rem;
+  --text-caption: 0.6875rem;
+}
+
+/* ───────── ベース ───────── */
+html {
+  font: -apple-system-body;
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Hiragino Sans', sans-serif;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button:active {
+  opacity: 0.7;
+}
+
+/* 動きを減らす設定では、アニメーションとトランジションを実質停止する */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

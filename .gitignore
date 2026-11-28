@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dev-dist
+*.local
+test-results
+playwright-report
+.vscode/*
+!.vscode/extensions.json
