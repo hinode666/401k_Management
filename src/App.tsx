@@ -1,15 +1,21 @@
+import { MotionConfig } from 'motion/react'
+import { AppShell } from './components/AppShell'
+import { MainScreen } from './screens/Main'
+import { useAppStore } from './store/appStore'
+
 export function App() {
+  const hasRecords = useAppStore((s) => (s.data?.records.length ?? 0) > 0)
   return (
-    <main
-      className="mx-auto max-w-[480px]"
-      style={{
-        paddingInline: 'max(16px, var(--safe-left), var(--safe-right))',
-        paddingTop: 'calc(var(--safe-top) + 16px)',
-        paddingBottom: 'calc(var(--safe-bottom) + 16px)',
-      }}
-    >
-      <h1 className="text-[2.125rem] font-bold">年金</h1>
-      <p className="mt-2 text-sub">準備中です。</p>
-    </main>
+    // 「視差効果を減らす」がオンなら、Motion のアニメーションを止める
+    <MotionConfig reducedMotion="user">
+      {hasRecords ? (
+        <MainScreen />
+      ) : (
+        // 初回起動（オンボーディング）はステップ7で実装する
+        <AppShell title="年金">
+          <p className="text-sub">記録がありません。初回設定の画面は準備中です。</p>
+        </AppShell>
+      )}
+    </MotionConfig>
   )
 }

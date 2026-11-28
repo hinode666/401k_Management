@@ -3,6 +3,7 @@
 //  - SVG の名前空間識別子
 //  - React のエラーメッセージ内の案内 URL
 //  - Tailwind が CSS 先頭に付けるライセンスコメント
+//  - Zod が内部に持つ JSON Schema の識別子（$schema の値。読み込みはしない）
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -10,6 +11,9 @@ const ALLOW = [
   /^http:\/\/www\.w3\.org\//,
   /^https:\/\/react\.dev\/errors/,
   /^https:\/\/tailwindcss\.com$/,
+  /^https?:\/\/json-schema\.org\/draft[-/][^\s]*$/,
+  // Zod の URL 検証用テンプレート文字列（"http://[${ip}]"）。接続先ではない
+  /^http:\/\/\[\$\{/,
 ]
 const TEXT_EXT = /\.(html|js|css|json|webmanifest|svg|txt|map)$/
 
