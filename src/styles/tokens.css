@@ -24,6 +24,7 @@
   --behind-bg: rgb(191 48 0 / 0.12);
   --overlay: rgb(0 0 0 / 0.4);
   --delete: #d70015;
+  --on-delete: #ffffff;
   --fill-opacity: 0.12;
 
   --shadow-card: 0 1px 3px rgb(0 0 0 / 0.06);
@@ -58,6 +59,7 @@
     --behind-bg: rgb(255 159 10 / 0.12);
     --overlay: rgb(0 0 0 / 0.6);
     --delete: #ff453a;
+    --on-delete: #000000;
     --fill-opacity: 0.18;
 
     --shadow-card: none;
@@ -82,6 +84,7 @@
   --color-ahead-bg: var(--ahead-bg);
   --color-behind-bg: var(--behind-bg);
   --color-delete: var(--delete);
+  --color-on-delete: var(--on-delete);
 
   --radius-card: 16px;
   --radius-control: 12px;

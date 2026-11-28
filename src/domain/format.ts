@@ -39,6 +39,12 @@ export function formatPercent(ratio: number, opts: { signed?: boolean; digits?: 
   return `${sign}${body}%`
 }
 
+/** 前月比の表示。「+3.1万」「−0.5万」。0.0万になるときは「±0」。 */
+export function formatMonthOverMonth(deltaYen: number): string {
+  const s = formatMan(deltaYen, { signed: true })
+  return s === '0.0万' ? '±0' : s
+}
+
 export interface SignedYen {
   tone: Tone
   /** 符号つきの数字部分。"+12.3" / "−3,200" */

@@ -6,6 +6,7 @@ const themes = {
   light: {
     bg: '#F5F5F7',
     surface: '#FFFFFF',
+    surface2: '#F2F2F7',
     text: '#1D1D1F',
     sub: '#6E6E73',
     accent: '#3B5BDB',
@@ -14,10 +15,12 @@ const themes = {
     ahead: '#1B7632',
     behind: '#BF3000',
     delete: '#D70015',
+    onDelete: '#FFFFFF',
   },
   dark: {
     bg: '#000000',
     surface: '#1C1C1E',
+    surface2: '#2C2C2E',
     text: '#F5F5F7',
     sub: '#98989D',
     accent: '#748FFC',
@@ -26,6 +29,7 @@ const themes = {
     ahead: '#30D158',
     behind: '#FF9F0A',
     delete: '#FF453A',
+    onDelete: '#000000',
   },
 }
 
@@ -64,6 +68,13 @@ for (const [name, t] of Object.entries(themes)) {
     ['behind / bg', c.behind, c.bg, 4.5],
     ['behind / behind-badge', c.behind, badge('behind'), 4.5],
     ['delete / surface', c.delete, c.surface, 4.5],
+    ['onDelete / delete (削除ボタンの文字)', c.onDelete, c.delete, 4.5],
+    // 入力欄・ボタン・セグメントの背景（surface-2）の上の文字
+    ['text / surface-2', c.text, c.surface2, 4.5],
+    ['sub / surface-2', c.sub, c.surface2, 4.5],
+    ['behind / surface-2', c.behind, c.surface2, 4.5],
+    // プレースホルダー（前月の値）は sub 色。入力済みの値（text 色）とは濃さで区別できる
+    // 注意：delete は surface-2 の上では使わない（ダークで 4.09:1 になるため、背景は surface にする）
     ['invested / surface (線)', c.invested, c.surface, 3],
   ]
   console.log(`\n[${name}]`)

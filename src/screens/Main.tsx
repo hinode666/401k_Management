@@ -1,16 +1,23 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AppShell } from '../components/AppShell'
 import { Banner } from '../components/Banner'
+import { BottomBar } from '../components/BottomBar'
 import { ChartCard } from '../components/ChartCard'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { GapHero } from '../components/GapHero'
+import { HistoryList } from '../components/HistoryList'
 import { WarningIcon } from '../components/icons'
 import { Money } from '../components/Money'
 import { StatTile } from '../components/StatTile'
-import { formatMonthShort, currentYm } from '../domain/month'
+import { formatMonthShort, currentYm, type YearMonth } from '../domain/month'
 import { formatPercent } from '../domain/format'
+import { isSegmentStart } from '../domain/records'
 import { backupReminderDue, summarize } from '../domain/summary'
 import { isStandalone } from '../lib/standalone'
+import { removeRecordWithToast } from '../store/actions'
 import { useAppStore } from '../store/appStore'
+import { showToast } from '../store/toastStore'
+import { RecordSheet, type SheetMode } from './RecordSheet'
 
 const REQUIRED_RATE_INFO = {
   title: '必要成長率（掛金込み）',
@@ -34,7 +41,22 @@ export function MainScreen() {
   const data = useAppStore((s) => s.data)
   const lastExportedAt = useAppStore((s) => s.lastExportedAt)
   const summary = useMemo(() => (data ? summarize(data) : null), [data])
+  // 入力・編集シート。開くたびに nonce を増やし、入力中の状態をリセットする
+  const [sheet, setSheet] = useState<{ open: boolean; mode: SheetMode; nonce: number }>({
+    open: false,
+    mode: { kind: 'new' },
+    nonce: 0,
+  })
+  const [pendingDelete, setPendingDelete] = useState<YearMonth | null>(null)
   if (!data || !summary) return null
+
+  const openSheet = (mode: SheetMode) => setSheet((s) => ({ open: true, mode, nonce: s.nonce + 1 }))
+  const openNew = () => openSheet({ kind: 'new' })
+  const requestDelete = (ym: YearMonth) => {
+    // 目標の見直しの開始点の月は削除できない
+    if (isSegmentStart(data, ym)) showToast('目標の見直しの開始点の月は削除できません')
+    else setPendingDelete(ym)
+  }
 
   const standalone = isStandalone()
   const nowMonth = formatMonthShort(currentYm())
@@ -42,9 +64,8 @@ export function MainScreen() {
   // 案内バナーは同時に1つだけ。優先順位：未入力 > バックアップ > ホーム画面に追加
   let banner: React.ReactNode = null
   if (summary.missingCurrent) {
-    // 入力シートはステップ6で接続する
     banner = (
-      <Banner actionLabel="入力する" onAction={() => undefined}>
+      <Banner actionLabel="入力する" onAction={openNew}>
         {nowMonth}の記録がまだです
       </Banner>
     )
@@ -107,7 +128,27 @@ export function MainScreen() {
 
       <ChartCard data={data} />
 
-      {/* ステップ6：履歴一覧・固定ボタン */}
+      <HistoryList data={data} onEdit={(ym) => openSheet({ kind: 'edit', ym })} onDelete={requestDelete} />
+
+      <BottomBar label={summary.isCurrentMonth ? '記録を追加' : '今月の記録を入力'} onClick={openNew} />
+
+      <RecordSheet
+        key={sheet.nonce}
+        open={sheet.open}
+        onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
+        mode={sheet.mode}
+        data={data}
+      />
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title={pendingDelete ? `${formatMonthShort(pendingDelete)}の記録を削除しますか？` : ''}
+        description="この操作は取り消せません。"
+        confirmLabel="削除する"
+        destructive
+        onConfirm={() => pendingDelete && removeRecordWithToast(pendingDelete)}
+      />
     </AppShell>
   )
 }

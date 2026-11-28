@@ -1,5 +1,6 @@
 import { MotionConfig } from 'motion/react'
 import { AppShell } from './components/AppShell'
+import { ToastHost } from './components/Toast'
 import { MainScreen } from './screens/Main'
 import { useAppStore } from './store/appStore'
 
@@ -16,6 +17,7 @@ export function App() {
           <p className="text-sub">記録がありません。初回設定の画面は準備中です。</p>
         </AppShell>
       )}
+      <ToastHost />
     </MotionConfig>
   )
 }
