@@ -2,6 +2,9 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { readFileSync } from 'node:fs'
+
+const pkg = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
 
 // base は環境変数 VITE_BASE で切り替える。既定はリポジトリ名 401k_Management。
 export default defineConfig(({ mode }) => {
@@ -11,6 +14,7 @@ export default defineConfig(({ mode }) => {
   const base = raw.startsWith('.') ? raw : `/${raw.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/')
   return {
     base,
+    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     plugins: [react(), tailwindcss()],
     test: {
       environment: 'node',

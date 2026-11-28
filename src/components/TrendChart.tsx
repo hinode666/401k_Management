@@ -3,6 +3,7 @@ import { scaleLinear } from 'd3-scale'
 import { area, curveStepAfter, line } from 'd3-shape'
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import type { BandPoint, ChartData, ChartRecord } from '../domain/chartData'
+import { useElementWidth } from '../hooks/useElementWidth'
 import { formatGap } from '../domain/format'
 import { addMonths, formatYmLong, monthOf, yearOf } from '../domain/month'
 import { Money } from './Money'
@@ -35,23 +36,12 @@ interface TrendChartProps {
 }
 
 export function TrendChart({ chart, summary }: TrendChartProps) {
-  const wrapRef = useRef<HTMLDivElement>(null)
+  const [wrapRef, width] = useElementWidth<HTMLDivElement>()
   const svgRef = useRef<SVGSVGElement>(null)
   const dragging = useRef(false)
   const reduce = useReducedMotion()
-  const [width, setWidth] = useState(340)
   const [active, setActive] = useState<number | null>(null)
   const [note, setNote] = useState<string | null>(null)
-
-  useEffect(() => {
-    const el = wrapRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(Math.max(200, Math.round(entry.contentRect.width)))
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
 
   // 区間マークの説明は数秒で消す
   useEffect(() => {

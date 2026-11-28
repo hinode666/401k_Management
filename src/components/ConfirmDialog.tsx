@@ -7,7 +7,8 @@ interface ConfirmDialogProps {
   title: string
   description?: ReactNode
   confirmLabel: string
-  cancelLabel?: string
+  /** null にすると「キャンセル」を出さない（エラーの通知など、OK だけのとき） */
+  cancelLabel?: string | null
   /** 削除など。確認ボタンを赤にする（赤は削除専用） */
   destructive?: boolean
   onConfirm: () => void
@@ -42,9 +43,11 @@ export function ConfirmDialog({
             >
               {confirmLabel}
             </AlertDialog.Action>
-            <AlertDialog.Cancel className="min-h-11 rounded-control bg-surface-2 px-4 font-semibold text-text">
-              {cancelLabel}
-            </AlertDialog.Cancel>
+            {cancelLabel !== null && (
+              <AlertDialog.Cancel className="min-h-11 rounded-control bg-surface-2 px-4 font-semibold text-text">
+                {cancelLabel}
+              </AlertDialog.Cancel>
+            )}
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>

@@ -14,7 +14,9 @@ import { formatPercent } from '../domain/format'
 import { isSegmentStart } from '../domain/records'
 import { backupReminderDue, summarize } from '../domain/summary'
 import { isStandalone } from '../lib/standalone'
+import { pushRoute } from '../nav/router'
 import { removeRecordWithToast } from '../store/actions'
+import { exportNow } from '../store/backupActions'
 import { useAppStore } from '../store/appStore'
 import { showToast } from '../store/toastStore'
 import { RecordSheet, type SheetMode } from './RecordSheet'
@@ -24,13 +26,16 @@ const REQUIRED_RATE_INFO = {
   body: '目標に届くために、運用額が1年あたりどれだけ増える必要があるかを表します。毎月の掛金で増える分も含むので、運用の利回りとは別のものです。',
 }
 
-function GoalReachedCard() {
+function GoalReachedCard({ onNewGoal }: { onNewGoal: () => void }) {
   return (
     <section className="rounded-card bg-surface p-4 shadow-card" aria-label="目標時期に到達しました">
       <p className="text-title font-semibold">目標時期に到達しました</p>
       <p className="mt-1 text-label text-sub">新しい目標を立てて、これからの計画を続けましょう。</p>
-      {/* 目標の見直し画面はステップ7で接続する */}
-      <button type="button" className="mt-4 min-h-11 w-full rounded-control bg-accent px-4 font-semibold text-on-accent">
+      <button
+        type="button"
+        onClick={onNewGoal}
+        className="mt-4 min-h-11 w-full rounded-control bg-accent px-4 font-semibold text-on-accent"
+      >
         新しい目標を立てる
       </button>
     </section>
@@ -71,7 +76,7 @@ export function MainScreen() {
     )
   } else if (backupReminderDue(data, lastExportedAt)) {
     banner = (
-      <Banner tone="neutral" actionLabel="書き出す" onAction={() => undefined}>
+      <Banner tone="neutral" actionLabel="書き出す" onAction={() => void exportNow()}>
         バックアップを、しばらく書き出していません
       </Banner>
     )
@@ -82,10 +87,10 @@ export function MainScreen() {
   }
 
   return (
-    <AppShell title="年金" onSettings={() => undefined}>
+    <AppShell title="年金" onSettings={() => pushRoute('settings')}>
       {banner}
 
-      {summary.pastGoal ? <GoalReachedCard /> : <GapHero summary={summary} />}
+      {summary.pastGoal ? <GoalReachedCard onNewGoal={() => pushRoute('goal-review')} /> : <GapHero summary={summary} />}
 
       <div
         className="grid gap-3"
