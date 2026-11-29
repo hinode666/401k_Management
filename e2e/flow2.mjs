@@ -24,6 +24,7 @@ async function step(name, fn) {
 const eq = (a, b, what) => {
   if (a !== b) throw new Error(`${what}: 期待 ${JSON.stringify(b)} / 実際 ${JSON.stringify(a)}`)
 }
+let prevYm = '' // 初回起動で選んだ記録の年月（先月）
 
 const browser = await chromium.launch()
 const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: scheme, locale: 'ja-JP', acceptDownloads: true })
@@ -53,6 +54,17 @@ await step('「このまま始める」で 1 ステップ目へ。運用額 0 �
   await page.getByRole('img', { name: '3つのうち1つ目' }).waitFor()
   const next = page.getByRole('button', { name: '次へ' })
   eq(await next.isDisabled(), true, '空のとき次へが無効')
+  // 年月は選べる（初期値は今月。今月より後は選べない）。先月を選んで進める
+  const now = new Date()
+  const thisYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  prevYm = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`
+  const ymField = page.getByLabel('年月')
+  eq(await ymField.getAttribute('type'), 'month', '年月は選択式')
+  eq(await ymField.inputValue(), thisYm, '初期値は今月')
+  eq(await ymField.getAttribute('max'), thisYm, '今月より後は選べない')
+  await ymField.fill(prevYm)
+  eq(await ymField.inputValue(), prevYm, '先月を選べた')
   await page.getByLabel('投資額（累計）').pressSequentially('900000')
   await page.getByLabel('運用額（評価額）').pressSequentially('0')
   await page.getByText('運用額は0円より大きい値を入力してください').waitFor()
@@ -87,11 +99,32 @@ await step('2 ステップ目：目標額と時期で、必要成長率とプレ
 await step('3 ステップ目（完了）→「はじめる」でメイン画面。記録1件の表示', async () => {
   await page.getByRole('button', { name: '次へ' }).click()
   await page.getByRole('heading', { name: '準備ができました' }).waitFor()
+  const [py, pm] = prevYm.split('-').map(Number)
+  await page.getByText(`${py}年${pm}月`, { exact: true }).waitFor() // 完了画面に、選んだ年月が出る
   await shot('05-step3')
   await page.getByRole('button', { name: 'はじめる' }).click()
   await page.getByRole('heading', { name: '年金', level: 1 }).waitFor()
   await page.getByText('来月から線になります').waitFor()
-  await page.getByText('月の目標との差').waitFor()
+  // 選んだ月（先月）の記録として保存される：「○月時点」の表示と、今月の未入力バナー
+  await page.getByText(`${pm}月時点の目標との差`).waitFor()
+  await page.getByText('月の記録がまだです').waitFor()
+  await page.locator('section[aria-label="履歴"]').getByText(`${py}年${pm}月`, { exact: true }).waitFor()
+})
+
+await step('1 ステップ目で選んだ月より前の目標時期は選べない（目標時期の下限は、その翌月）', async () => {
+  // 上の step では、すでにメイン画面に進んでいるため、設定の「目標額・目標時期」で確認する
+  await page.getByRole('button', { name: '設定' }).click()
+  await page.getByText('目標額・目標時期', { exact: true }).click()
+  const g = layer('目標額・目標時期')
+  await g.waitFor()
+  const min = await g.getByLabel('目標時期').getAttribute('min')
+  const [y, m] = prevYm.split('-').map(Number)
+  const next = new Date(y, m, 1) // 翌月
+  eq(min, `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`, '目標時期の下限')
+  await page.goBack()
+  await layer('目標額・目標時期').waitFor({ state: 'detached' })
+  await page.goBack()
+  await layer('設定').waitFor({ state: 'detached' })
 })
 
 // ───── 設定 ─────
@@ -129,6 +162,24 @@ await step('目標額・目標時期を変更して保存できる。戻ると�
   await g.waitFor()
   eq(await g.getByRole('button', { name: '保存' }).isDisabled(), true, '変更前は保存が無効')
   const amt = g.getByLabel('目標額')
+  // 目標時期の枠は、目標額の枠と同じ幅（親の幅いっぱいに伸びたり、はみ出したりしない）
+  const wAmt = await amt.evaluate((el) => Math.round(el.getBoundingClientRect().width))
+  const wYm = await g.getByLabel('目標時期').evaluate((el) => Math.round(el.getBoundingClientRect().width))
+  eq(wYm, wAmt, '目標時期の枠の幅 = 目標額の枠の幅')
+  const inCard = await g.getByLabel('目標時期').evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const c = el.closest('div.rounded-card').getBoundingClientRect()
+    return r.left >= c.left && r.right <= c.right
+  })
+  eq(inCard, true, '目標時期の枠がカードの中に収まっている')
+  // iPhone の Safari で、月入力欄が中身の幅に引っ張られて伸びないよう、幅を縛る指定が効いている
+  const css = await g.getByLabel('目標時期').evaluate((el) => {
+    const s = getComputedStyle(el)
+    return { minWidth: s.minWidth, maxWidth: s.maxWidth, boxSizing: s.boxSizing }
+  })
+  eq(css.minWidth, '0px', 'min-width')
+  eq(css.boxSizing, 'border-box', 'box-sizing')
+  if (css.maxWidth !== '100%') throw new Error(`max-width: ${css.maxWidth}`)
   await amt.fill('')
   await amt.pressSequentially('3000000')
   await page.waitForTimeout(300)

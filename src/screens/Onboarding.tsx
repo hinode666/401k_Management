@@ -28,6 +28,8 @@ export function Onboarding() {
   const today = currentYm()
   const [step, setStep] = useState<Step>(isStandalone() ? 1 : 'guide')
 
+  // 記録の年月（初期値は今月）。この月が、目標カーブの出発点になる
+  const [startYm, setStartYm] = useState<YearMonth>(today)
   const [invested, setInvested] = useState('')
   const [value, setValue] = useState('')
   const [amount, setAmount] = useState('')
@@ -39,7 +41,7 @@ export function Onboarding() {
   const step1Ok = investedYen !== null && valueYen !== null && valueYen > 0
 
   const rate = previewRate({
-    startYm: today,
+    startYm,
     startValue: valueYen ?? 0,
     targetYm,
     targetAmount: amountYen,
@@ -48,18 +50,18 @@ export function Onboarding() {
     if (!step1Ok || amountYen === null || !rate.ok) return null
     try {
       return buildChartData(
-        createInitialData({ ym: today, invested: investedYen, value: valueYen }, { amount: amountYen, ym: targetYm }),
+        createInitialData({ ym: startYm, invested: investedYen, value: valueYen }, { amount: amountYen, ym: targetYm }),
         'goal',
       )
     } catch {
       return null
     }
-  }, [step1Ok, amountYen, rate.ok, today, investedYen, valueYen, targetYm])
+  }, [step1Ok, amountYen, rate.ok, startYm, investedYen, valueYen, targetYm])
 
   const finish = () => {
     if (investedYen === null || valueYen === null || amountYen === null || !rate.ok) return
     try {
-      complete({ ym: today, invested: investedYen, value: valueYen }, { amount: amountYen, ym: targetYm })
+      complete({ ym: startYm, invested: investedYen, value: valueYen }, { amount: amountYen, ym: targetYm })
     } catch {
       showToast('保存できませんでした。入力を確認してください')
     }
@@ -101,7 +103,7 @@ export function Onboarding() {
           {step === 1 && (
             <Page
               title="今の記録を入れましょう"
-              lead="今月の投資額（拠出金の累計）と運用額（評価額）です。ここが、目標カーブの出発点になります。"
+              lead="投資額（拠出金の累計）と運用額（評価額）を入力します。年月は、今月でなくても選べます。この記録が、目標カーブの出発点になります。"
               footer={
                 <>
                   <button type="button" className={primary} disabled={!step1Ok} onClick={() => setStep(2)}>
@@ -111,12 +113,7 @@ export function Onboarding() {
               }
             >
               <div className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card">
-                <div>
-                  <p className="mb-1.5 text-label font-medium text-sub">年月</p>
-                  <p className="min-h-13 rounded-control bg-surface-2 px-4 py-3.5 font-medium">
-                    {formatYmLong(today)}（今月）
-                  </p>
-                </div>
+                <MonthPicker label="年月" value={startYm} onChange={setStartYm} max={today} />
                 <YenField label="投資額（累計）" value={invested} onChange={setInvested} enterKeyHint="next" autoFocus />
                 <YenField
                   label="運用額（評価額）"
@@ -146,7 +143,7 @@ export function Onboarding() {
             >
               <div className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card">
                 <YenField label="目標額" value={amount} onChange={setAmount} enterKeyHint="done" autoFocus />
-                <MonthPicker label="目標時期" value={targetYm} onChange={setTargetYm} min={minTargetYm(today)} max="2150-12" />
+                <MonthPicker label="目標時期" value={targetYm} onChange={setTargetYm} min={minTargetYm(startYm)} max="2150-12" />
               </div>
 
               <section aria-label="必要成長率" className="mt-3 rounded-card bg-surface p-4 shadow-card">
@@ -194,7 +191,9 @@ export function Onboarding() {
               }
             >
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-card bg-surface p-4 text-body shadow-card">
-                <dt className="text-sub">いまの運用額</dt>
+                <dt className="text-sub">記録の年月</dt>
+                <dd className="text-right font-medium">{formatYmLong(startYm)}</dd>
+                <dt className="text-sub">運用額</dt>
                 <dd className="text-right font-medium">{valueYen !== null ? `${formatPlainYen(valueYen).number}万円` : '—'}</dd>
                 <dt className="text-sub">目標</dt>
                 <dd className="text-right font-medium">{amountYen !== null ? formatManInt(amountYen) : '—'}</dd>

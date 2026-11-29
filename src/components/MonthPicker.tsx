@@ -35,8 +35,11 @@ export function MonthPicker({ label, value, onChange, min = '2000-01', max, disa
           if (isYearMonth(e.target.value)) onChange(e.target.value)
         }}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="min-h-13 w-full rounded-control bg-surface-2 px-4 font-medium text-text disabled:text-sub"
-        style={{ fontSize: 'max(16px, var(--text-body))' }}
+        // iPhone の Safari では、月・日付の入力欄が中身の幅に引っ張られて、枠からはみ出す
+        // （width: 100% でも伸びる）。min-width: 0 / max-width で親の幅に収め、appearance を外して
+        // 金額欄（YenField）と同じ見た目・同じ幅にする。値の文字は、iOS が中央寄せにするので左にそろえる
+        className="box-border block min-h-13 w-full min-w-0 max-w-full appearance-none rounded-control bg-surface-2 px-4 text-left font-medium text-text disabled:text-sub [&::-webkit-date-and-time-value]:text-left"
+        style={{ fontSize: 'max(16px, var(--text-body))', WebkitAppearance: 'none' }}
       />
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-caption text-sub">
