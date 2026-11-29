@@ -14,7 +14,7 @@ interface StatTileProps {
 
 export function StatTile({ label, children, sub, info }: StatTileProps) {
   return (
-    <div className="flex min-h-[5.25rem] flex-col justify-between gap-1 rounded-card bg-surface p-4 shadow-card">
+    <div className="flex min-h-[84px] flex-col justify-between gap-1 rounded-card bg-surface p-4 shadow-card">
       <div className="flex items-center justify-between gap-1 text-label font-medium text-sub">
         <span className="text-balance">{label}</span>
         {info && (
@@ -31,7 +31,7 @@ export function StatTile({ label, children, sub, info }: StatTileProps) {
                 align="end"
                 sideOffset={4}
                 collisionPadding={16}
-                className="z-30 max-w-[min(20rem,calc(100vw-2rem))] rounded-control bg-surface p-4 text-label text-text shadow-[0_4px_24px_rgb(0_0_0/0.18)] outline-none ring-1 ring-line"
+                className="z-30 max-w-[min(320px,calc(100vw-32px))] rounded-control bg-surface p-4 text-label text-text shadow-[0_4px_24px_rgb(0_0_0/0.18)] outline-none ring-1 ring-line"
               >
                 <p className="mb-1 font-semibold">{info.title}</p>
                 <p className="leading-relaxed text-sub">{info.body}</p>

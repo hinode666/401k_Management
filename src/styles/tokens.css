@@ -94,16 +94,27 @@
 
   --font-sans: -apple-system, 'Hiragino Sans', sans-serif;
 
-  /* サイズは rem。html の基準が iOS の文字サイズ設定で変わる前提（NOTES.md） */
-  --text-hero: 2.75rem;
+  /*
+   * 余白は px 固定（4 の倍数）。iOS の標準アプリと同じく、文字サイズを大きくしても余白は広げない。
+   * （Tailwind の既定は rem なので、そのままだと文字サイズの設定で余白まで何倍にもなってしまう。）
+   * コントロールの高さ（min-h-11 = 44px、min-h-13 = 52px など）も px になる。
+   */
+  --spacing: 4px;
+
+  /*
+   * 文字サイズは rem（iOS の「文字サイズ」設定に追従）。ただし、画面幅に応じた上限（vw）を付ける。
+   * 最大サイズ（AX5）では rem が 3 倍になり、数字が画面からはみ出すため。
+   * 標準〜「大」では上限に届かない値にしてある（標準: Hero 44〜47px / Body 17〜18px）。
+   */
+  --text-hero: min(2.75rem, 12vw);
   --text-hero--line-height: 1.1;
-  --text-title: 1.375rem;
+  --text-title: min(1.375rem, 8vw);
   --text-title--line-height: 1.25;
-  --text-body: 1.0625rem;
+  --text-body: min(1.0625rem, 6.5vw);
   --text-body--line-height: 1.4;
-  --text-label: 0.8125rem;
+  --text-label: min(0.8125rem, 5vw);
   --text-label--line-height: 1.3;
-  --text-caption: 0.6875rem;
+  --text-caption: min(0.6875rem, 4.2vw);
   --text-caption--line-height: 1.3;
 }
 
@@ -127,7 +138,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, 'Hiragino Sans', sans-serif;
-  font-size: 1.0625rem;
+  font-size: min(1.0625rem, 6.5vw);
   font-variant-numeric: tabular-nums;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;

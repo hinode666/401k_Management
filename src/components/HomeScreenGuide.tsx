@@ -51,7 +51,7 @@ function Step({ n, text, children }: { n: number; text: string; children: React.
       </span>
       <div className="min-w-0 flex-1">
         <p className="mb-2 text-label leading-relaxed">{text}</p>
-        <div className="max-w-[18rem]">{children}</div>
+        <div className="max-w-[288px]">{children}</div>
       </div>
     </li>
   )

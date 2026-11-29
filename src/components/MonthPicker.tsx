@@ -35,8 +35,8 @@ export function MonthPicker({ label, value, onChange, min = '2000-01', max, disa
           if (isYearMonth(e.target.value)) onChange(e.target.value)
         }}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="min-h-[3.25rem] w-full rounded-control bg-surface-2 px-4 text-[1.0625rem] font-medium text-text disabled:text-sub"
-        style={{ fontSize: 'max(16px, 1.0625rem)' }}
+        className="min-h-13 w-full rounded-control bg-surface-2 px-4 font-medium text-text disabled:text-sub"
+        style={{ fontSize: 'max(16px, var(--text-body))' }}
       />
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-caption text-sub">

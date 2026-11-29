@@ -19,7 +19,7 @@ import { showToast } from '../store/toastStore'
 type Step = 'guide' | 1 | 2 | 3
 
 const primary =
-  'min-h-[3.25rem] w-full rounded-control bg-accent px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-sub'
+  'min-h-13 w-full rounded-control bg-accent px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-sub'
 const secondary = 'min-h-11 w-full rounded-control px-4 text-body font-semibold text-accent'
 
 /** 初回起動（7.6）：全画面 3 ステップ（今の記録 → 目標 → 完了）。Safari のタブなら、先にホーム画面への追加を案内する。 */
@@ -66,7 +66,7 @@ export function Onboarding() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-[max(1rem,var(--safe-left))] pb-[calc(var(--safe-bottom)+1rem)] pt-[calc(var(--safe-top)+1.25rem)]">
+    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-[max(16px,var(--safe-left))] pb-[calc(var(--safe-bottom)+16px)] pt-[calc(var(--safe-top)+20px)]">
       {step !== 'guide' && <StepDots current={step} total={3} />}
 
       <AnimatePresence mode="wait" initial={false}>
@@ -113,7 +113,7 @@ export function Onboarding() {
               <div className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card">
                 <div>
                   <p className="mb-1.5 text-label font-medium text-sub">年月</p>
-                  <p className="min-h-[3.25rem] rounded-control bg-surface-2 px-4 py-3.5 text-[1.0625rem] font-medium">
+                  <p className="min-h-13 rounded-control bg-surface-2 px-4 py-3.5 font-medium">
                     {formatYmLong(today)}（今月）
                   </p>
                 </div>
@@ -215,7 +215,7 @@ function Page({ title, lead, children, footer }: { title: string; lead: string; 
   return (
     <>
       <div className="flex-1 pb-6 pt-6">
-        <h1 className="text-[1.625rem] font-bold leading-tight">{title}</h1>
+        <h1 className="text-[length:min(1.625rem,7vw)] font-bold leading-tight">{title}</h1>
         <p className="mb-5 mt-2 text-body leading-relaxed text-sub">{lead}</p>
         {children}
       </div>

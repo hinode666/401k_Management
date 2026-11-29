@@ -20,16 +20,18 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
         <Drawer.Overlay className="fixed inset-0 z-40" style={{ background: 'var(--overlay)' }} />
         <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-[480px] flex-col rounded-t-sheet bg-surface outline-none">
           <div aria-hidden className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-line" />
-          <header className="relative flex min-h-11 shrink-0 items-center justify-center px-4">
-            <Drawer.Close className="absolute left-2 flex min-h-11 items-center px-2 text-body text-accent">
+          {/* 「キャンセル」とタイトルが、文字が大きいときも重ならないよう、3 列のグリッドにする。
+              左の列は「キャンセル」の幅を下回らず、余ったとき右の空き列から縮む */}
+          <header className="grid min-h-11 shrink-0 grid-cols-[minmax(max-content,1fr)_auto_minmax(0,1fr)] items-center px-2">
+            <Drawer.Close className="flex min-h-11 items-center justify-self-start px-2 text-body text-accent">
               キャンセル
             </Drawer.Close>
-            <Drawer.Title className="text-body font-semibold">{title}</Drawer.Title>
+            <Drawer.Title className="px-2 text-center text-body font-semibold">{title}</Drawer.Title>
           </header>
           <Drawer.Description className="sr-only">{description}</Drawer.Description>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-2">{children}</div>
           {footer && (
-            <div className="shrink-0 border-t border-line px-4 pb-[max(1rem,var(--safe-bottom))] pt-3">
+            <div className="shrink-0 border-t border-line px-4 pb-[max(16px,var(--safe-bottom))] pt-3">
               {footer}
             </div>
           )}

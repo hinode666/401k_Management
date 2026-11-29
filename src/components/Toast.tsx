@@ -18,7 +18,7 @@ export function ToastHost() {
   return (
     <div
       className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-4"
-      style={{ paddingTop: 'calc(var(--safe-top) + 0.5rem)' }}
+      style={{ paddingTop: 'calc(var(--safe-top) + 8px)' }}
     >
       <AnimatePresence>
         {toast && (

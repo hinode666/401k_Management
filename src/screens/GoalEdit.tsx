@@ -92,7 +92,7 @@ export function GoalEditScreen({ backLabel }: { backLabel: string }) {
         type="button"
         disabled={!next || !changed}
         onClick={save}
-        className="min-h-[3.25rem] w-full rounded-control bg-accent px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-sub"
+        className="min-h-13 w-full rounded-control bg-accent px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-sub"
       >
         保存
       </button>

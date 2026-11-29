@@ -45,13 +45,14 @@ export function Row({ label, value, onClick, chevron, destructive, disabled, sta
   ) : (
     <>
       <span className={`text-body ${destructive ? 'text-delete' : ''}`}>{label}</span>
-      <span className="flex min-w-0 items-center gap-1.5 text-body text-sub">
-        {value !== undefined && <span className="min-w-0 truncate text-right">{value}</span>}
+      <span className="ml-auto flex min-w-0 items-center gap-1.5 text-body text-sub">
+        {/* 文字が大きいときは、値を省略せず、ラベルの下へ折り返す */}
+        {value !== undefined && <span className="min-w-0 text-right">{value}</span>}
         {chevron && <Chevron />}
       </span>
     </>
   )
-  const base = 'flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2.5 text-left'
+  const base = 'flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-4 py-2.5 text-left'
   return (
     <li className="border-t border-line first:border-t-0">
       {onClick ? (

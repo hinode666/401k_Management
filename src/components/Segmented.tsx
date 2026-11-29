@@ -38,7 +38,7 @@ export function Segmented<T extends string>({ options, value, onChange, ariaLabe
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(o.value)}
-            className={`relative min-h-11 flex-1 rounded-[10px] px-2 text-label font-medium ${
+            className={`relative min-h-11 flex-1 rounded-[10px] px-1 text-label font-medium ${
               selected ? 'text-text' : 'text-sub'
             }`}
           >

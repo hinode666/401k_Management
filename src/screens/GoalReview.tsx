@@ -77,8 +77,8 @@ export function GoalReviewScreen({ backLabel }: { backLabel: string }) {
             id={selectId}
             value={startYm ?? ''}
             onChange={(e) => setStartYm(e.target.value)}
-            className="min-h-[3.25rem] w-full rounded-control bg-surface-2 px-4 text-[1.0625rem] font-medium text-text"
-            style={{ fontSize: 'max(16px, 1.0625rem)' }}
+            className="min-h-13 w-full rounded-control bg-surface-2 px-4 font-medium text-text"
+            style={{ fontSize: 'max(16px, var(--text-body))' }}
           >
             {candidates.map((r) => (
               <option key={r.ym} value={r.ym}>
@@ -146,7 +146,7 @@ export function GoalReviewScreen({ backLabel }: { backLabel: string }) {
           type="button"
           disabled={!next}
           onClick={submit}
-          className="min-h-[3.25rem] w-full rounded-control bg-accent px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-sub"
+          className="min-h-13 w-full rounded-control bg-accent px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-sub"
         >
           この内容で見直す
         </button>

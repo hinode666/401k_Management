@@ -32,7 +32,7 @@ export function AppShell({ title, onSettings, children }: AppShellProps) {
     <div className="mx-auto min-h-dvh max-w-[480px]">
       <header
         ref={navRef}
-        className={`sticky top-0 z-20 flex min-h-11 items-center justify-between border-b px-[max(1rem,var(--safe-left))] pr-[max(0.5rem,var(--safe-right))] pt-[var(--safe-top)] backdrop-blur-xl transition-colors duration-200 ${
+        className={`sticky top-0 z-20 flex min-h-11 items-center justify-between border-b px-[max(16px,var(--safe-left))] pr-[max(8px,var(--safe-right))] pt-[var(--safe-top)] backdrop-blur-xl transition-colors duration-200 ${
           collapsed ? 'border-line bg-bg/80' : 'border-transparent bg-transparent'
         }`}
       >
@@ -54,8 +54,8 @@ export function AppShell({ title, onSettings, children }: AppShellProps) {
         )}
       </header>
 
-      <main className="px-[max(1rem,var(--safe-left))] pr-[max(1rem,var(--safe-right))] pb-[calc(var(--safe-bottom)+6rem)]">
-        <h1 className="-mt-1 pb-2 text-[2.125rem] font-bold leading-tight">{title}</h1>
+      <main className="px-[max(16px,var(--safe-left))] pr-[max(16px,var(--safe-right))] pb-[calc(var(--safe-bottom)+96px)]">
+        <h1 className="-mt-1 pb-2 text-[length:min(2.125rem,9vw)] font-bold leading-tight">{title}</h1>
         <div ref={sentinelRef} aria-hidden className="h-px" />
         <div className="flex flex-col gap-3">{children}</div>
       </main>

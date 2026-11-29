@@ -29,7 +29,7 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-[70]" style={{ background: 'var(--overlay)' }} />
-        <AlertDialog.Content className="fixed left-1/2 top-1/2 z-[71] w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-card bg-surface p-5 shadow-[0_8px_40px_rgb(0_0_0/0.3)] outline-none">
+        <AlertDialog.Content className="fixed left-1/2 top-1/2 z-[71] w-[min(352px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-card bg-surface p-5 shadow-[0_8px_40px_rgb(0_0_0/0.3)] outline-none">
           <AlertDialog.Title className="text-body font-semibold leading-snug">{title}</AlertDialog.Title>
           <AlertDialog.Description asChild>
             <div className="mt-2 text-label leading-relaxed text-sub">{description}</div>

@@ -79,12 +79,13 @@ export function HistoryList({ data, onEdit, onDelete }: HistoryListProps) {
                     if (open) setOpenYm(null)
                     else onEdit(r.ym)
                   }}
-                  className={`flex min-h-14 w-full items-center justify-between gap-3 py-2 pl-4 pr-4 text-left ${
+                  className={`flex min-h-14 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 pl-4 pr-4 text-left ${
                     idx > 0 ? 'border-t border-line' : ''
                   }`}
                 >
                   <span className="text-body">{formatYmLong(r.ym)}</span>
-                  <span className="flex flex-col items-end leading-tight">
+                  {/* 文字が大きいときは、日付の下に金額が折り返す */}
+                  <span className="ml-auto flex flex-col items-end leading-tight">
                     <Money yen={r.value} className="text-body font-medium" unitClassName="text-[0.75em]" />
                     {g && gap !== null ? (
                       <Money yen={gap} signed className="text-label font-semibold" unitClassName="text-[0.85em]" />

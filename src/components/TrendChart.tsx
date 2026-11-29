@@ -109,7 +109,7 @@ export function TrendChart({ chart, summary }: TrendChartProps) {
   return (
     <div>
       {/* なぞったときの値。高さを固定して、レイアウトが揺れないようにする */}
-      <div className="min-h-[4.25rem] text-label" aria-live="off">
+      <div className="min-h-[68px] text-label" aria-live="off">
         {rec ? (
           <div>
             <p className="font-semibold">{formatYmLong(rec.ym)}</p>

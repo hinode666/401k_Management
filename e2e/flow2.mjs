@@ -175,6 +175,8 @@ await step('見直しの履歴：区間が一覧になり、現在の区間に�
   await page.waitForTimeout(300)
   await shot('10-review-history')
   await page.goBack()
+  // 閉じるアニメーションが終わる前に次の操作をすると、クリックが重なった画面に遮られることがある
+  await layer('見直しの履歴').waitFor({ state: 'detached' })
 })
 
 let downloadPath = null

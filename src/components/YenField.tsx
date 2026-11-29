@@ -83,8 +83,8 @@ export function YenField({
           placeholder={previous !== null ? formatYen(previous) : '0'}
           aria-describedby={hintId}
           aria-invalid={error ? true : undefined}
-          className="min-h-[3.25rem] w-full rounded-control bg-surface-2 py-2 pl-4 pr-12 text-right text-[1.0625rem] font-medium text-text placeholder:text-sub"
-          style={{ fontSize: 'max(16px, 1.0625rem)' }}
+          className="min-h-13 w-full rounded-control bg-surface-2 py-2 pl-4 pr-12 text-right font-medium text-text placeholder:text-sub"
+          style={{ fontSize: 'max(16px, var(--text-body))' }}
         />
         <span
           aria-hidden="true"
@@ -93,7 +93,7 @@ export function YenField({
           円
         </span>
       </div>
-      <div id={hintId} className="mt-1.5 min-h-[1.25rem] text-caption text-sub">
+      <div id={hintId} className="mt-1.5 min-h-5 text-caption text-sub">
         {error ? (
           <span className="inline-flex items-center gap-1 text-behind">
             <WarningIcon />
