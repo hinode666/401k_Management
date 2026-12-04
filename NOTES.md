@@ -90,6 +90,11 @@
 - 月入力欄の値が上寄せになっていた（`appearance: none` の影響）ので、上下の余白と行の高さで中央にそろえた。
 - 確認：`e2e/keyboard.mjs`（visualViewport を小さくした疑似確認）。**実機確認事項**：iPhone でキーボード表示中に、各欄が見えて入力でき、「保存」が押せるか。年月の文字が中央にあるか。
 
+## 実機の不具合対応 2：入力欄を選ぶと、年月やヘッダーが画面の上へはみ出す
+- iPhone は入力欄を選ぶと「見えている範囲」を下へずらす。画面の下端基準のシートはその分はみ出した。加えて `scrollIntoView` がシートの外側まで動かしていた。
+- キーボードが出ている間（見えている高さが 150px 超減ったとき）は、シートの `top` / `height` を `visualViewport` の `offsetTop` / `height` に合わせる（`hooks/useKeyboardViewport.ts`。`useKeyboardInset.ts` は削除）。スクロールはシートの中の `scrollTop` だけで行い、見えていない分だけ動かす。
+- `e2e/keyboard.mjs` は、ずれ 0px / 180px の2通りで確認する（疑似確認。**実機確認が必要**）。
+
 ## TODO（後のステップ）
 - ステップ4：`MotionConfig reducedMotion="user"` を適用。
 - ステップ8：manifest リンク、`apple-touch-icon`（180px）、192/512 アイコン、`useRegisterSW` の更新トースト。`tsconfig` の types に `vite-plugin-pwa/client` を追加。

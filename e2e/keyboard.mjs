@@ -1,5 +1,7 @@
 // キーボード表示時の入力シートの確認。Chromium にはソフトウェアキーボードがないので、
-// visualViewport の高さを小さくして「下から 420px が隠れている」状態を作る（実機の代わりではない）。
+// visualViewport の高さと位置を差し替えて状況を作る（実機の代わりではない）。
+//   height … キーボードを除いた、見えている高さ
+//   offsetTop … iPhone が入力欄を見せようとして、見えている範囲を下へずらした量
 // 使い方: 開発サーバーを起動してから  node e2e/keyboard.mjs [ベースURL]
 import { mkdirSync } from 'node:fs'
 import { chromium, devices } from '@playwright/test'
@@ -9,50 +11,67 @@ const out = 'test-results/keyboard'
 mkdirSync(out, { recursive: true })
 const KEYBOARD = 420
 
-const browser = await chromium.launch()
-const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: 'dark', locale: 'ja-JP' })
-const page = await ctx.newPage()
-await page.setViewportSize({ width: 393, height: 852 })
-await page.goto(`${base}/?demo=missing&standalone=1`)
-await page.getByRole('button', { name: '今月の記録を入力' }).click()
-await page.getByRole('dialog').waitFor()
-await page.waitForTimeout(700)
-
-await page.evaluate((kb) => {
-  const vv = window.visualViewport
-  Object.defineProperty(vv, 'height', { configurable: true, get: () => window.innerHeight - kb })
-  vv.dispatchEvent(new Event('resize'))
-}, KEYBOARD)
-
 let failed = 0
 const check = (ok, name) => {
   console.log(`${ok ? 'OK  ' : 'NG  '} ${name}`)
   if (!ok) failed++
 }
-const visibleBottom = 852 - KEYBOARD
 
-for (const label of ['投資額（累計）', '運用額（評価額）']) {
-  const field = page.getByLabel(label)
-  await field.focus()
-  await page.waitForTimeout(900)
-  const box = await field.boundingBox()
-  check(box.y >= 0 && box.y + box.height <= visibleBottom, `${label}がキーボードの上に見える（下端 ${Math.round(box.y + box.height)} ≤ ${visibleBottom}）`)
-  // 入力欄の中央に、ほかの要素が重なっていない
-  const onTop = await field.evaluate((el) => {
-    const r = el.getBoundingClientRect()
-    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el
+const browser = await chromium.launch()
+for (const offsetTop of [0, 180]) {
+  console.log(`\n── 見えている範囲のずれ ${offsetTop}px ──`)
+  const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: 'dark', locale: 'ja-JP' })
+  const page = await ctx.newPage()
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto(`${base}/?demo=missing&standalone=1`)
+  await page.getByRole('button', { name: '今月の記録を入力' }).click()
+  await page.getByRole('dialog').waitFor()
+  await page.waitForTimeout(700)
+
+  await page.evaluate(
+    ([kb, top]) => {
+      const vv = window.visualViewport
+      Object.defineProperty(vv, 'height', { configurable: true, get: () => window.innerHeight - kb })
+      Object.defineProperty(vv, 'offsetTop', { configurable: true, get: () => top })
+      vv.dispatchEvent(new Event('resize'))
+    },
+    [KEYBOARD, offsetTop],
+  )
+  const top = offsetTop
+  const bottom = offsetTop + 852 - KEYBOARD
+  const visible = async (locator) => {
+    const b = await locator.boundingBox()
+    return b.y >= top - 1 && b.y + b.height <= bottom + 1
+  }
+  const save = page.getByRole('button', { name: '保存', exact: true })
+  const cancel = page.getByRole('button', { name: 'キャンセル' })
+
+  for (const label of ['投資額（累計）', '運用額（評価額）']) {
+    const field = page.getByLabel(label)
+    await field.focus()
+    await page.waitForTimeout(800)
+    check(await visible(field), `${label}が見える`)
+    check(
+      await field.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el
+      }),
+      `${label}に、ほかの要素が重なっていない`,
+    )
+    await field.pressSequentially('1500000')
+    check((await visible(save)) && (await visible(cancel)), `${label}の入力中も「キャンセル」「保存」が見える`)
+    check(await visible(page.getByLabel('年月')), `${label}の入力中も、年月がはみ出さない`)
+  }
+
+  await page.screenshot({
+    path: `${out}/sheet-keyboard-${offsetTop}.png`,
+    clip: { x: 0, y: top, width: 393, height: bottom - top },
   })
-  check(onTop, `${label}に、ほかの要素が重なっていない`)
-  await field.pressSequentially('1500000')
+  await save.click()
+  await page.getByRole('status').filter({ hasText: '記録しました' }).waitFor()
+  check(true, 'キーボード表示中に保存できる')
+  await ctx.close()
 }
-
-const save = page.getByRole('button', { name: '保存', exact: true })
-const s = await save.boundingBox()
-check(s.y >= 0 && s.y + s.height <= visibleBottom, '「保存」がキーボードの上に見える')
-await page.screenshot({ path: `${out}/sheet-keyboard.png`, clip: { x: 0, y: 0, width: 393, height: visibleBottom } })
-await save.click()
-await page.getByRole('status').filter({ hasText: '記録しました' }).waitFor()
-check(true, 'キーボード表示中に保存できる')
 
 await browser.close()
 console.log(failed ? `\n${failed} 件失敗` : '\nすべて成功')
