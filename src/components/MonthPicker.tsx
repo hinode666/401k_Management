@@ -38,7 +38,8 @@ export function MonthPicker({ label, value, onChange, min = '2000-01', max, disa
         // iPhone の Safari では、月・日付の入力欄が中身の幅に引っ張られて、枠からはみ出す
         // （width: 100% でも伸びる）。min-width: 0 / max-width で親の幅に収め、appearance を外して
         // 金額欄（YenField）と同じ見た目・同じ幅にする。値の文字は、iOS が中央寄せにするので左にそろえる
-        className="box-border block min-h-13 w-full min-w-0 max-w-full appearance-none rounded-control bg-surface-2 px-4 text-left font-medium text-text disabled:text-sub [&::-webkit-date-and-time-value]:text-left"
+        // appearance を外すと、iOS は値を上寄せにする。上下の余白（12px）＋行の高さ（28px）＝52px で中央にそろえる
+        className="box-border block h-13 w-full min-w-0 max-w-full appearance-none rounded-control bg-surface-2 px-4 py-3 text-left font-medium leading-7 text-text disabled:text-sub [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:min-h-7 [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-7"
         style={{ fontSize: 'max(16px, var(--text-body))', WebkitAppearance: 'none' }}
       />
       {hint && (

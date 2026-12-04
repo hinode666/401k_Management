@@ -86,12 +86,12 @@ export function RecordSheet({ open, onOpenChange, mode, data }: RecordSheetProps
         onOpenChange={onOpenChange}
         title={editing ? '記録を編集' : '記録を入力'}
         description="年月、投資額（累計）、運用額（評価額）を入力します。"
-        footer={
+        action={
           <button
             type="button"
             disabled={!check.ok}
             onClick={onSave}
-            className="min-h-13 w-full rounded-control bg-accent px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-sub"
+            className="flex min-h-11 min-w-11 items-center justify-center px-2 text-body font-semibold text-accent disabled:text-sub disabled:opacity-60"
           >
             保存
           </button>
@@ -113,7 +113,6 @@ export function RecordSheet({ open, onOpenChange, mode, data }: RecordSheetProps
             previous={prev?.invested ?? null}
             warning={jumpWarning(prev?.invested ?? null, investedYen) ? warnText : null}
             enterKeyHint="next"
-            autoFocus={!editing}
           />
           <YenField
             label="運用額（評価額）"
